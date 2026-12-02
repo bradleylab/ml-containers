@@ -1,0 +1,128 @@
+#!/usr/bin/env python
+"""Predict one cell's transcriptional response to one perturbation with CellGemma.
+
+    cellgemma-predict --decoder tahoe --control-cell 0 \\
+        --drug Panobinostat --smiles 'Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1' \\
+        --concentration '0.5 uM' --out results/panobinostat
+
+    cellgemma-predict --decoder k562 --baseline my_cell.tsv --knockdown MYC --out results/myc
+
+The baseline is either a bundled control cell (controls_sample.json holds 100
+cells each for tahoe and k562) or a tab-separated file with columns gene and
+expression, already pseudobulked, protein-coding, library-size normalized and
+log1p-transformed. Any other perturbation (cytokine, clinical treatment,
+combination) goes in a text file passed with --perturbation-text, written as the
+model card's "Describing Perturbations" section says.
+
+Writes <out>.txt (the model's raw output), <out>.genes.tsv (parsed genes in
+rank order), <out>.expression.tsv (control, mean-shift baseline, predicted
+expression and log-fold change for every gene) and <out>.json (settings, prompt
+and run record).
+"""
+
+import argparse
+import csv
+import importlib.metadata as im
+import json
+import time
+from pathlib import Path
+
+import cellgemma_lib as cg
+import transformers
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--decoder", required=True, choices=cg.DECODERS, help="ExpressionDecoder matching your assay")
+    cell = p.add_mutually_exclusive_group(required=True)
+    cell.add_argument("--control-cell", type=int, metavar="INDEX", help="bundled control cell of the decoder's dataset")
+    cell.add_argument("--baseline", type=Path, metavar="TSV", help="prepared baseline expression (gene, expression)")
+    pert = p.add_mutually_exclusive_group(required=True)
+    pert.add_argument("--drug", metavar="NAME", help="small molecule; needs --smiles and --concentration")
+    pert.add_argument("--knockdown", metavar="GENE", help="single-gene knockdown (HGNC symbol)")
+    pert.add_argument("--perturbation-text", type=Path, metavar="FILE", help="perturbation block, used verbatim")
+    p.add_argument("--smiles")
+    p.add_argument("--concentration", help="with units, e.g. '0.5 uM'")
+    p.add_argument("--out", required=True, type=Path, metavar="PREFIX")
+    p.add_argument("--seed", type=int, default=cg.SEED)
+    p.add_argument("--temperature", type=float, default=cg.TEMPERATURE)
+    p.add_argument("--max-new-tokens", type=int, default=cg.MAX_NEW_TOKENS)
+    args = p.parse_args()
+    if args.drug and not (args.smiles and args.concentration):
+        p.error("--drug needs --smiles and --concentration")
+    if not args.drug and (args.smiles or args.concentration):
+        p.error("--smiles and --concentration go with --drug")
+    return args
+
+
+def perturbation_text(args: argparse.Namespace) -> str:
+    if args.drug:
+        return cg.drug_perturbation(args.drug, args.smiles, args.concentration)
+    if args.knockdown:
+        return cg.knockdown_perturbation(args.knockdown, cg.load_hub_json("kg_sentences.json"))
+    return args.perturbation_text.read_text(encoding="utf-8").strip()
+
+
+def write_outputs(out: Path, text: str, up: list[str], down: list[str], baseline: cg.Baseline, expr, lfc) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    Path(f"{out}.txt").write_text(text + "\n", encoding="utf-8")
+    with open(Path(f"{out}.genes.tsv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["direction", "rank", "gene"])
+        w.writerows(("up", r, g) for r, g in enumerate(up))
+        w.writerows(("down", r, g) for r, g in enumerate(down))
+    with open(Path(f"{out}.expression.tsv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["gene", "control", "mean_shift_baseline", "predicted", "lfc"])
+        rows = zip(baseline.genes, baseline.control, baseline.shifted, expr, lfc)
+        w.writerows((g, f"{c:.6g}", f"{s:.6g}", f"{e:.6g}", f"{d:.6g}") for g, c, s, e, d in rows)
+
+
+def main() -> None:
+    args = parse_args()
+    decoder, mean_deltas = cg.load_decoder(args.decoder)
+    if args.control_cell is not None:
+        genes, control = cg.control_cell(args.decoder, args.control_cell)
+    else:
+        genes, control = cg.read_expression_table(args.baseline)
+    baseline = cg.mean_shift_baseline(genes, control, mean_deltas)
+    prompt = cg.build_prompt(perturbation_text(args), baseline)
+
+    tokenizer, model = cg.load_model()
+    transformers.set_seed(args.seed)
+    start = time.perf_counter()
+    text, n_tokens = cg.generate(tokenizer, model, prompt, args.temperature, args.max_new_tokens)
+    seconds = time.perf_counter() - start
+
+    up, down = cg.parse_genes(text, {g: i for i, g in enumerate(genes)})
+    signed = sum(1 for t in text.split() if t[:1] in "+-")
+    expr, lfc = cg.reconstruct(up, down, baseline, decoder)
+    write_outputs(args.out, text, up, down, baseline, expr, lfc)
+
+    record = {
+        "model": cg.MODEL_ID,
+        "revision": cg.REVISION,
+        "decoder": args.decoder,
+        "baseline": f"control cell {args.control_cell}" if args.baseline is None else str(args.baseline),
+        "seed": args.seed,
+        "temperature": args.temperature,
+        "max_new_tokens": args.max_new_tokens,
+        "generated_tokens": n_tokens,
+        "generation_seconds": round(seconds, 1),
+        "device": str(model.device),
+        "signed_tokens": signed,
+        "genes_up": len(up),
+        "genes_down": len(down),
+        "signed_tokens_discarded": signed - len(up) - len(down),
+        "transformers": im.version("transformers"),
+        "prompt": prompt,
+    }
+    Path(f"{args.out}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    print(
+        f"{n_tokens} tokens in {seconds:.1f} s on {model.device}: {len(up)} up, {len(down)} down, "
+        f"{record['signed_tokens_discarded']} signed tokens not in the gene list -> {args.out}.*"
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1530,6 +1530,26 @@ update its card *in the same PR*. Top-level `README.md` and
 
 ---
 
+## cellgemma
+
+| | |
+|--|--|
+| Task | Single-cell perturbation response: ranked residual differentially expressed genes (`+GENE` / `-GENE`) for a drug, CRISPR knockdown, cytokine or clinical treatment, decoded to predicted expression and log-fold change |
+| Sensor | Single-cell RNA-seq (pseudobulked, protein-coding, library-size normalized, log1p) |
+| Upstream repo | None published; the model card's "Getting Started" Python is the reference implementation |
+| Upstream license | Apache-2.0 |
+| Paper | [Report PDF](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf) — Predicting Transcriptional Responses to Diverse Perturbations with CellGemma, Google DeepMind, 2026 |
+| Weights source | Hugging Face: `google/cellgemma-e4b` @ `6212145` — NOT baked (15.5 GB); `cellgemma-fetch-weights` fills `$HF_HOME` once and checks every Git LFS file against the Hub's SHA-256. Includes the 13 dataset-specific ExpressionDecoders, 100 bundled control cells each for Tahoe and K562, and knowledge-graph sentences for 19,881 genes |
+| Weights license | Apache-2.0 |
+| Container stack | `pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime` (Python 3.12), transformers 5.25.0 (first release carrying Gemma 4 text with per-layer head sizes and proportional RoPE); nothing compiled; other packages pinned in `requirements.lock.txt` |
+| Published result | Model card, Pearson Δ against the mean-shift baseline over 32 held-out splits: Tahoe unseen perturbation 0.56 vs 0.26, unseen mechanism 0.56 vs 0.30; Nadig/Replogle K562 unseen perturbation 0.45 vs 0.34; Norman both genes unseen 0.55 vs 0.48; TISCH cross-study 0.28 vs 0.05 |
+| Lab status | **experimental** |
+| First-run / current behavior | Build smoke test runs the prompt builder, parser and an untrained decoder on a synthetic cell, CPU only, network disabled; loading the model needs the weight cache and a GPU (`SMOKE.md`) |
+| Tags | `:v1` (= `:latest` = `:torch2.14-cu126`) |
+| Notes | Command `cellgemma-predict` (one cell, one perturbation; raw output, ranked genes, per-gene expression and LFC, and a run record). Output is stochastic at temperature 0.7 as the card specifies; `--seed` makes a rerun repeatable. Drugs and single-gene knockdowns are built for you; cytokines, clinical treatments and combinations are passed as text. Baselines must already be normalized — the card gives no normalization target or pseudobulk grouping. Decoders do not transfer across assays with different normalization. Research use only, not for clinical decisions (upstream card) |
+
+---
+
 ## Deprecated images
 
 For history of `bradleylab/multispec-species` and `bradleylab/tree-analysis`, see [`DEPRECATIONS.md`](DEPRECATIONS.md).
