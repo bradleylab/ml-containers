@@ -38,8 +38,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # environment worth protecting, and the esm image takes the same override.
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 
+# The base ships spin, a scientific-python development task runner, capped at
+# click<8.4; huggingface-hub 2.5.0 needs click>=8.4.2, so no click version
+# satisfies both. Nothing here runs spin, so it goes, and the pip check below
+# would name it if anything in the image actually depended on it.
+RUN pip uninstall --yes spin
+
 # --no-deps: the lock file lists every package, so pip cannot replace the base
-# image's torch. pip check then proves the set is complete.
+# image's torch. pip check then proves the set is complete and consistent.
 COPY requirements.lock.txt /opt/cellgemma/requirements.lock.txt
 RUN pip install --no-deps -r /opt/cellgemma/requirements.lock.txt && pip check
 
