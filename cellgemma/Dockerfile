@@ -33,6 +33,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HF_HUB_DISABLE_TELEMETRY=1 \
     PYTHONPATH=/opt/cellgemma/lib
 
+# This base's Python 3.12 lives in /usr/local and carries an EXTERNALLY-MANAGED
+# marker, so pip refuses to install into it (PEP 668). A container has no other
+# environment worth protecting, and the esm image takes the same override.
+ENV PIP_BREAK_SYSTEM_PACKAGES=1
+
 # --no-deps: the lock file lists every package, so pip cannot replace the base
 # image's torch. pip check then proves the set is complete.
 COPY requirements.lock.txt /opt/cellgemma/requirements.lock.txt
