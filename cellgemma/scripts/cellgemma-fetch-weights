@@ -1,0 +1,48 @@
+#!/usr/bin/env python
+"""Download google/cellgemma-e4b at the pinned revision into $HF_HOME and verify it.
+
+Run once per cache with HF_HOME pointing at the shared cache. Every
+Git LFS file (the three weight shards, the decoders, the tokenizer and the JSON
+tables) is hashed and compared with the SHA-256 the Hub records for that file
+at the pinned revision. Exits non-zero on any mismatch.
+"""
+
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+# The image sets HF_HUB_OFFLINE=1 so inference never downloads silently. This
+# command exists to download, and huggingface_hub reads the variable at import.
+os.environ["HF_HUB_OFFLINE"] = "0"
+
+from huggingface_hub import HfApi, snapshot_download  # noqa: E402
+
+import cellgemma_lib as cg  # noqa: E402
+
+CHUNK_BYTES = 1 << 24
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(CHUNK_BYTES):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main() -> None:
+    snapshot = Path(snapshot_download(cg.MODEL_ID, revision=cg.REVISION))
+    entries = HfApi().list_repo_tree(cg.MODEL_ID, revision=cg.REVISION, recursive=True)
+    lfs_files = [e for e in entries if getattr(e, "lfs", None)]
+    bad = []
+    for entry in lfs_files:
+        if sha256(snapshot / entry.path) != entry.lfs.sha256:
+            bad.append(entry.path)
+    print(f"{cg.MODEL_ID} @ {cg.REVISION[:7]} in {snapshot}: {len(lfs_files) - len(bad)}/{len(lfs_files)} LFS files match")
+    if bad:
+        sys.exit(f"SHA-256 mismatch: {', '.join(bad)}")
+
+
+if __name__ == "__main__":
+    main()

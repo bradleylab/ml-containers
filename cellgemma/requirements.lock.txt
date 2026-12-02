@@ -1,0 +1,46 @@
+# Locked with uv pip compile (Python 3.12, x86_64-manylinux_2_28,
+# --exclude-newer 2026-12-02) from:
+#   torch==2.14.1 transformers==5.25.0 accelerate safetensors huggingface-hub numpy
+# torch, triton, setuptools and the nvidia-* / cuda-* packages are removed:
+# the pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime base supplies them, and
+# pip check at build time confirms the set is complete.
+accelerate==1.16.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+filelock==4.3.2
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.17.0
+httpx2==2.17.0
+huggingface-hub==2.5.0
+idna==3.20
+jinja2==3.1.6
+kernels==0.19.1
+markdown-it-py==4.3.0
+markupsafe==3.0.4
+mdurl==0.1.2
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.5
+packaging==26.4
+psutil==7.2.2
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+pyyaml==6.0.4
+regex==2026.11.30
+rich==15.0.0
+safetensors==0.8.0
+shellingham==1.5.4
+sympy==1.14.0
+tokenizers==0.23.3
+tomlkit==0.15.3
+tqdm==4.70.1
+transformers==5.25.0
+truststore==0.10.5
+typer==0.29.3
+typing-extensions==4.16.0
+typing-inspection==0.4.5

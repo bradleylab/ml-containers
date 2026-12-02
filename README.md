@@ -148,6 +148,7 @@ locally.
 | `geobert` | `geobert/` | full recipe — **experimental** (GPU optional; GeoBERT named-entity recognition for geoscience text — GeoPetro, GeoMeth, GeoLoc and GeoTime spans from a BERT token classifier, TensorFlow 2.15; **no license upstream — WashU-internal, weights NOT baked, downloaded at a pinned revision and SHA-256-checked at run time**) |
 | `specter2` | `specter2/` | full recipe — **experimental** (GPU optional; AllenAI SPECTER2 scientific-paper embeddings from title and abstract, 768-d, with proximity, ad-hoc query, classification and regression adapters; weights baked; Apache-2.0) |
 | `forpt` | `forpt/` | full recipe — **experimental** (GPU sm_90; ForPT self-supervised LitePT-S foundation model for forest lidar — ground/wood/leaf segmentation of LAS/LAZ and 33-species single-tree classification, plus the pretrained encoder and an age regressor; weights baked; MIT code, weights repository states no license and is treated as MIT) |
+| `cellgemma` | `cellgemma/` | full recipe — **experimental** (GPU sm_90; CellGemma — Google DeepMind's Gemma 4 E4B model of single-cell transcriptional response to drugs, CRISPR knockdowns, cytokines and clinical treatments, with 13 dataset-specific expression decoders; weights NOT baked, 15.5 GB cached at `$HF_HOME`; Apache-2.0 code *and* weights) |
 | `stormcast` | `stormcast/` | full recipe — **experimental** (GPU; StormCast v1 convection-allowing CONUS nowcast on the 3 km HRRR grid, 1 h autoregressive steps; Apache-2.0 code *and* weights, fetched at runtime) |
 | `tabfm` | `tabfm/` | full recipe — **experimental** (GPU optional; TabFM zero-shot tabular classification and regression by in-context learning, scikit-learn API; Apache-2.0 code, **weights non-commercial AND non-production, NOT baked** — the license forbids redistribution) |
 | `octformer` | `octformer/` | full recipe — **experimental** (GPU sm_90; OctFormer octree-transformer semantic segmentation on ScanNet; weights NOT baked — OneDrive, ScanNet research-only terms; MIT code) |
@@ -2084,3 +2085,20 @@ MIT; the Hugging Face weights repository states no license and is treated as
 covered by the code's MIT license.
 
 Pull: `ghcr.io/bradleylab/forpt:v1` · details in [`forpt/README.md`](forpt/README.md)
+
+### cellgemma
+
+CellGemma (Google DeepMind, 2026): Gemma 4 E4B with about 20,000 human gene
+symbols as single tokens, fine-tuned on ten public perturbation datasets to
+predict how one cell's expression responds to a drug, a CRISPR knockdown, a
+cytokine or a clinical treatment. It writes the genes that move up or down
+beyond the dataset's average response, and a small dataset-specific decoder
+turns that ranked list into predicted expression and log-fold change.
+`cellgemma-predict` runs one cell against one perturbation; a screen loads the
+model once from Python. Against the mean-shift baseline alone, the model card
+reports Pearson Δ of 0.56 vs 0.26 on Tahoe unseen perturbations and 0.45 vs 0.34
+on K562 unseen knockdowns. Code and weights are Apache-2.0; the 15.5 GB of
+weights are not baked and are cached at `$HF_HOME`. Research use only, not for
+clinical decisions.
+
+Pull: `ghcr.io/bradleylab/cellgemma:v1` · details in [`cellgemma/README.md`](cellgemma/README.md)
