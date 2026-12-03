@@ -174,6 +174,15 @@ single-cell, for example) and need retraining on matched data for a new assay.
 - **Strict gene matching.** The card's code requires a mean delta for every
   baseline gene; the demo app fills missing ones with zero. This image follows
   the card and stops.
+- **Hub kernels off (`USE_HUB_KERNELS=NO`).** `transformers` 5.25 kernelizes by
+  default and downloads a fused activation kernel from the Hub when a model
+  loads, which this image's offline mode refuses. The variable is transformers'
+  own switch for that, so the model runs its reference PyTorch path and a run
+  needs no network. Setting it in the image rather than passing
+  `use_kernels=False` keeps `load_model` a verbatim copy of the card's code and
+  covers any other way into the container. `cellgemma-selftest` asserts the
+  switch took effect; the kernel is an optimization, so the arithmetic is the
+  reference implementation's either way.
 - **Stack.** `pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime` (Python 3.12),
   with `transformers` 5.25.0 — the release current when CellGemma came out, and
   the first that carries the Gemma 4 text model with the per-layer head sizes

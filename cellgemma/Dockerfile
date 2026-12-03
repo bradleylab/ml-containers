@@ -60,6 +60,15 @@ RUN chmod 755 /usr/local/bin/cellgemma-*
 ENV HF_HOME=/root/.cache/huggingface \
     HF_HUB_OFFLINE=1
 
+# transformers 5.25 kernelizes by default (use_kernels defaults to True) and
+# downloads a fused activation kernel from the Hub at from_pretrained time, which
+# offline mode then refuses. USE_HUB_KERNELS is transformers' own switch for
+# this, so the model runs its reference PyTorch path and the image needs no
+# network at run time. Setting it here rather than passing use_kernels=False
+# keeps load_model a verbatim copy of the model card's code and covers any other
+# entry point into the image.
+ENV USE_HUB_KERNELS=NO
+
 # Prompt builder, output parser and decoder on a synthetic cell; CPU, no weights,
 # network disabled.
 RUN --network=none NVIDIA_VISIBLE_DEVICES=void CUDA_VISIBLE_DEVICES="" cellgemma-selftest

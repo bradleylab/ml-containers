@@ -8,10 +8,11 @@ and is the job of the H100 test in SMOKE.md.
 """
 
 import importlib.metadata as im
+import tempfile
 
 import numpy as np
 import torch
-from transformers.models.gemma4 import Gemma4ForCausalLM, Gemma4TextConfig  # noqa: F401
+from transformers.models.gemma4 import Gemma4ForCausalLM, Gemma4TextConfig
 
 import cellgemma_lib as cg
 
@@ -29,8 +30,34 @@ def check_prompt(baseline: cg.Baseline) -> None:
     assert source == ["G3", "G1", "G2"], source  # zero-expressed genes are left out
 
 
+def check_kernels_off() -> None:
+    """The image must not try to download fused kernels when a model loads.
+
+    transformers 5.25 kernelizes by default and fetches the kernel from the Hub,
+    which offline mode refuses; USE_HUB_KERNELS=NO in the Dockerfile turns that
+    off. A tiny model round-tripped through from_pretrained reports whether the
+    switch reached transformers. It does not reproduce the download itself:
+    without a CUDA device the kernel is never resolved, so a load that only
+    checked for an exception would pass either way.
+    """
+    config = Gemma4TextConfig(
+        vocab_size=64,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+        head_dim=16,
+    )
+    with tempfile.TemporaryDirectory() as d:
+        Gemma4ForCausalLM(config).save_pretrained(d)
+        model = Gemma4ForCausalLM.from_pretrained(d)
+    assert model.use_kernels is False, "USE_HUB_KERNELS=NO did not reach transformers"
+
+
 def main() -> None:
     print("torch", torch.__version__, "|", " | ".join(f"{p} {im.version(p)}" for p in PACKAGES))
+    check_kernels_off()
     genes = ["G1", "G2", "G3", "G4", "G5"]
     control = np.array([2.0, 1.0, 3.0, 0.0, 0.0], dtype=np.float32)
     deltas = {"G1": -0.5, "G2": 0.2, "G3": 0.0, "G4": 0.4, "G5": -0.1}
