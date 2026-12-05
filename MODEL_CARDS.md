@@ -1548,6 +1548,23 @@ update its card *in the same PR*. Top-level `README.md` and
 | Tags | `:v1` (= `:latest` = `:torch2.14-cu126`) |
 | Notes | Command `cellgemma-predict` (one cell, one perturbation; raw output, ranked genes, per-gene expression and LFC, and a run record). Output is stochastic at temperature 0.7 as the card specifies; `--seed` makes a rerun repeatable. Drugs and single-gene knockdowns are built for you; cytokines, clinical treatments and combinations are passed as text. Baselines must already be normalized — the card gives no normalization target or pseudobulk grouping. Decoders do not transfer across assays with different normalization. Research use only, not for clinical decisions (upstream card) |
 
+## alphafold3
+
+| | |
+|--|--|
+| Task | Biomolecular structure prediction for proteins, nucleic acids, ligands, ions, and complexes |
+| Upstream repo | [google-deepmind/alphafold3](https://github.com/google-deepmind/alphafold3), v3.0.4 at commit `85c4d20505fd5cef05eac22b534d4e793971ae69` |
+| Upstream license | Apache-2.0 for code; model parameters have separate restricted terms |
+| Paper | Abramson et al. (2024), *Nature* 630, 493-500, [doi:10.1038/s41586-024-07487-w](https://doi.org/10.1038/s41586-024-07487-w) |
+| Weights source | Not in the image. Authorized users obtain parameters directly from Google and mount a restricted private model directory at runtime |
+| Weights license | [AlphaFold 3 Model Parameters Terms of Use](https://github.com/google-deepmind/alphafold3/blob/v3.0.4/WEIGHTS_TERMS_OF_USE.md); non-commercial restrictions apply |
+| Container stack | NVIDIA CUDA 12.6.3 base + Python 3.12 + AlphaFold 3 v3.0.4 locked environment + patched HMMER 3.4; bundled HMMER, Easel and libdivsufsort notices retained in-image |
+| H100 status | **verified** — Compute2 `general-gpu` model-load smoke passed; official ubiquitin end-to-end acceptance passed on an H100 80GB HBM3 |
+| Lab status | **production-capable** — the runner's CLI completed the CPU pipeline and H100 inference and fetched a hash-verified 21-file result (`alphafold3/README.md`) |
+| Private assets | Model parameters, genetic databases, inputs, and outputs are excluded from GHCR and mounted at runtime |
+| Tags | `:sha-<recipe-commit>` only; the workflow publishes no mutable or stable aliases, and jobs run the image by digest |
+| Notes | CPU data-pipeline jobs on Compute2 must export `NVIDIA_VISIBLE_DEVICES=void`; the image is published without attestations so Enroot 4.1.2 can import it (`alphafold3/README.md`) |
+
 ---
 
 ## Deprecated images

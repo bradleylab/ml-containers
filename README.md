@@ -155,6 +155,7 @@ locally.
 | `kpconv` | `kpconv/` | full recipe — **experimental** (GPU; KPConv kernel-point convolution semantic segmentation, S3DIS; no CUDA extension, two CPU C++ wrappers; weights NOT baked — Google Drive, mount at runtime; MIT) |
 | `sonata` | `sonata/` | full recipe — **experimental** (GPU sm_90; Meta's self-supervised Point Transformer V3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `concerto` | `concerto/` | full recipe — **experimental** (GPU sm_90; Pointcept's joint 2D-3D self-supervised PTv3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; the paper's language/open-world path is not in the released code; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
+| `alphafold3` | `alphafold3/` | full recipe — **production-capable** (GPU sm_90; AlphaFold 3 v3.0.4 biomolecular complex structure prediction; software only — model parameters and genetic databases NOT baked, mounted at runtime; Apache-2.0 code, **model parameters under Google's non-commercial terms**) |
 | `multispec-species` | — | deleted (failed boundary test); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 | `tree-analysis` | — | deleted (kitchen-sink); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 
@@ -2102,3 +2103,16 @@ weights are not baked and are cached at `$HF_HOME`. Research use only, not for
 clinical decisions.
 
 Pull: `ghcr.io/bradleylab/cellgemma:v1` · details in [`cellgemma/README.md`](cellgemma/README.md)
+
+### alphafold3
+
+AlphaFold 3 ([Abramson et al. 2024](https://doi.org/10.1038/s41586-024-07487-w)):
+structure prediction for complexes of proteins, nucleic acids, ligands and ions,
+run as a CPU data pipeline (patched HMMER searches against the genetic
+databases) followed by GPU inference. The image holds only the software, pinned
+to v3.0.4. The model parameters, which each user obtains from Google under the
+AlphaFold 3 Model Parameters Terms of Use, and the genetic databases are
+mounted at run time. The code is Apache-2.0. On Compute2 the lab's `af3` runner
+submits both stages and verifies every output against its manifest.
+
+Pull: `ghcr.io/bradleylab/alphafold3:sha-<commit>` · details in [`alphafold3/README.md`](alphafold3/README.md)
