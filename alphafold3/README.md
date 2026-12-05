@@ -68,22 +68,25 @@ separate deployment gates.
 
 ## Runtime acceptance
 
-The candidate built by GitHub Actions run `31454889316` has immutable digest
-`sha256:6c6d8a36f5a9bd204a446b5e62cbd46780fcbf8ee4767763f7fa16d28a02f881`.
-Compute2 `general-gpu` job `2720279` verified an H100 80GB HBM3, one JAX GPU,
+The lab runner uses the image built from `main` at `c6dfaad` (tag
+`sha-c6dfaad49d31b112b622e457f84d24be0b1f0033`, GitHub Actions run
+`47482786145`), immutable digest
+`sha256:b614909416aa8c27644e5cc12a7de07f51f585e6f0197484051e7df56b6b8a52`.
+Compute2 `general-gpu` job `4849658` verified an H100 80GB HBM3, one JAX GPU,
 and successful model-parameter loading. End-to-end ubiquitin acceptance used
-the installed agent CLI: job `af3-20260811T043457Z-feab9ac0`, CPU pipeline
-`2721167`, and H100 inference `2721168`. Every file in the 21-file fetched
+the installed agent CLI: job `af3-20261205T053848Z-67a59c96`, CPU pipeline
+`4849661`, and H100 inference `4849662`. Every file in the 21-file fetched
 output manifest verified against SHA-256
-`5204e688c4a8c7dc0bcb7983a2230417f7e62b326f3420c0c6cecabd5fc71eca`.
+`1b5e15d7a3ae9362665f4d2907641f0e287555ce8a1071f7d0fd02f0157dab45`.
 Private model, database, input, and output bytes remain outside this repository
 and GHCR.
 
-That digest was built from this recipe on its original branch, before it
-reached `main`.
-The recipe here differs from it only in its labels (license note, GPU target and
-status), so a build from `main` has a new digest. The runner keeps using the
-digest above until it is re-pinned.
+The earlier digest
+`sha256:6c6d8a36f5a9bd204a446b5e62cbd46780fcbf8ee4767763f7fa16d28a02f881`
+(run `31454889316`) was built from the same recipe before its labels were added
+and passed the same checks (smoke `2720279`, acceptance
+`af3-20260811T043457Z-feab9ac0`). It stays in GHCR and in the Compute2 cache as
+the rollback.
 
 ## Upstream support boundary
 
