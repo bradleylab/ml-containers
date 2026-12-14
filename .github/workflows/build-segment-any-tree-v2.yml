@@ -1,0 +1,27 @@
+name: Build SegmentAnyTreeV2
+on:
+  push:
+    branches: [main, codex/satv2-compute2]
+    paths: ['segment-any-tree-v2/**', '.github/workflows/build-segment-any-tree-v2.yml']
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free runner space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: segment-any-tree-v2
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/bradleylab/segment-any-tree-v2:${{ github.ref == 'refs/heads/main' && 'latest' || github.sha }}
