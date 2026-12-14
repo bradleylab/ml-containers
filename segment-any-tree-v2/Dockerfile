@@ -24,3 +24,11 @@ model, _ = build_from_config("configs/segmentanytreev2_forinstance_v3.py", flash
 assert sum(p.numel() for p in model.parameters()) > 0
 PY
 CMD ["python", "-m", "segmentanytreev2.predict", "--help"]
+LABEL org.opencontainers.image.title="segment-any-tree-v2" \
+      org.opencontainers.image.source="https://github.com/bradleylab/ml-containers" \
+      org.opencontainers.image.licenses="MIT" \
+      bradleylab.model.upstream="https://github.com/SmartForest-no/SegmentAnyTreeV2" \
+      bradleylab.model.task="individual tree segmentation" \
+      bradleylab.model.status="experimental" \
+      bradleylab.model.domain="forestry" \
+      bradleylab.model.gpu="sm_90"
