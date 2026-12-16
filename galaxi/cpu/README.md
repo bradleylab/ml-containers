@@ -60,7 +60,6 @@ Nothing in the image is specific to one set of detectors.
 
 ## Status
 
-Experimental, and not yet built. The R check compares every package in the
-record, including recommended packages such as MASS and Matrix that R itself
-ships. A mismatch there fails the first build, and is fixed by installing the
-recorded version.
+Experimental. The R check compares every package in the record, including
+the recommended packages R itself ships, such as MASS and Matrix; the build
+installs the snapshot's versions of those, which are the recorded ones.

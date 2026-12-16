@@ -42,13 +42,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ---- R: powdR 1.3.0 and its imports -------------------------------------
 # The route the Compute2 library was installed by: the imports from a dated
 # CRAN snapshot, then powdR from its archived source, which has left active
-# CRAN.
+# CRAN. R ships older copies of seven recommended packages; the library has
+# the snapshot's, so those are installed first and the rest build on them.
 ARG CRAN_SNAPSHOT=https://packagemanager.posit.co/cran/2026-09-30
 ARG POWDR_SHA256=7c691e45c28ef12626f908123b3b5031eeedadf81edb096f7cff19d2fa207dae
 RUN curl -fsSL -o /tmp/powdR_1.3.0.tar.gz \
         https://cran.r-project.org/src/contrib/Archive/powdR/powdR_1.3.0.tar.gz \
     && echo "${POWDR_SHA256}  /tmp/powdR_1.3.0.tar.gz" | sha256sum -c - \
     && Rscript -e "options(repos = c(CRAN = '${CRAN_SNAPSHOT}'), Ncpus = parallel::detectCores()); \
+        install.packages(c('lattice', 'MASS', 'Matrix', 'mgcv', 'nlme', 'nnet', 'survival')); \
         install.packages(c('plyr', 'reshape', 'plotly', 'ggplot2', 'ggpubr', 'shiny', 'DT', \
                            'nnls', 'shinyWidgets', 'baseline', 'tidyr', 'FactoMineR', \
                            'factoextra', 'rxylib', 'jsonlite')); \
