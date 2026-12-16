@@ -5,6 +5,7 @@ on:
     paths:
       - 'galaxi/**'
       - '!galaxi/**/*.md'
+      - '!galaxi/cpu/**'
       - '.github/workflows/build-galaxi.yml'
   workflow_dispatch:
 
