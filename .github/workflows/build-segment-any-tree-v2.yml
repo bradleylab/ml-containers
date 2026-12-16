@@ -2,7 +2,10 @@ name: Build SegmentAnyTreeV2
 on:
   push:
     branches: [main, codex/satv2-compute2]
-    paths: ['segment-any-tree-v2/**', '.github/workflows/build-segment-any-tree-v2.yml']
+    paths:
+      - 'segment-any-tree-v2/**'
+      - '!segment-any-tree-v2/**/*.md'
+      - '.github/workflows/build-segment-any-tree-v2.yml'
 jobs:
   image:
     runs-on: ubuntu-latest

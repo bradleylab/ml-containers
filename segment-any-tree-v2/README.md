@@ -6,9 +6,13 @@ segment-any-tree-h100 image runs a different model. The CUDA development
 base provides nvcc and Ubuntu 22.04's Python 3.10 for pointops and flash attention.
 BuildKit constructs the network offline; that does not test a GPU forward pass.
 
-Mount the upstream FOR-instance v3 checkpoint separately as /data/model.pth.
+Mount the upstream FOR-instance v3 checkpoint separately as /data/model.pth; the
+Dockerfile removes upstream's weights directory, so --weights is required.
+Upstream stores it with Git LFS, so fetch the object from
+media.githubusercontent.com rather than cloning, which yields a 134-byte pointer.
 Verify SHA-256 045e1ee817257f04592ee6857da6d1860ff9bb5e640b8b8f91c3184f2b1e7fb0
-before loading. Inside a GPU allocation with a writable output directory:
+before loading. SMOKE.md has the command. Inside a GPU allocation with a
+writable output directory:
 
     PYTHONNOUSERSITE=1 python -m segmentanytreev2.predict /data/plot.laz --weights /data/model.pth --out /results
 
