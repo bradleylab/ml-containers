@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git ca-certificates curl unzip build-essential cmake pkg-config \
         libcurl4-openssl-dev libssl-dev libxml2-dev libpng-dev \
         libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev \
-        libjpeg-dev libtiff-dev zlib1g-dev \
+        libjpeg-dev libtiff-dev zlib1g-dev libuv1-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # ---- R: powdR 1.3.0 and its imports -------------------------------------
