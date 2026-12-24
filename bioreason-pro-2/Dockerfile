@@ -24,8 +24,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Ubuntu 24.04 already provides Python 3.12, which is the floor upstream's
 # pyproject declares (requires-python >=3.12).
+# gcc is a run-time requirement, not a build one: vllm's Triton backend compiles
+# a small CUDA utility module on the first kernel launch, and the nvidia/cuda
+# "runtime" base ships no compiler. Without it inference dies at start with
+# "Failed to find C compiler" (verified on an H100, job 5236668). Triton carries
+# its own cuda.h and the libc headers are already here, so gcc alone closes it —
+# the far larger "devel" base is not needed.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git python3 python3-venv python3-dev ca-certificates \
+        git python3 python3-venv python3-dev ca-certificates gcc \
     && rm -rf /var/lib/apt/lists/*
 
 # A venv rather than --break-system-packages: 24.04 marks the system

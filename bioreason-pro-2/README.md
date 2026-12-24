@@ -78,11 +78,16 @@ share, so the three together are what the budget has to cover.
 - **AlphaFold structures** — ~150 GB, or ~108 GB for the subset the corpus
   references. **Not staged** (`--skip-structures`).
 
-Without the structures, upstream's `USE_STRUCTURE=False` path evaluates on the
-sequence alone, which upstream describes as in distribution: the models were
-trained with the structure withheld on half of all samples. **But a sequence-only
-run is not comparable to the published CAFA benchmark**, which used the
-structures. Do not report numbers from this image against those figures.
+Without the structures the model sees the sequence alone. No flag is needed for
+that in `predict.py`: a structure is an optional per-row `structure_path` column
+in the input TSV (a PDB or mmCIF file, read by ESM3), so leaving the column out
+is the sequence-only path. Upstream describes it as in distribution — the models
+were trained with the structure withheld on half of all samples.
+
+**A sequence-only run is still not comparable to the published CAFA benchmark.**
+That benchmark runs through `eval.py`, whose `--use_structure` defaults to
+`True`, so the published figures were produced with the structures. Do not
+report numbers from this image against them.
 
 ## InterPro is off, and should stay off here
 
