@@ -74,6 +74,29 @@ same repository's `requirements.txt` pins `numpy==2.3.4`, which requires Python
 3.11 or newer. Both cannot hold. This image follows the pin and the build check
 asserts `>=3.11`, so the conflict cannot resolve quietly to an older numpy.
 
+### The two requirement sets conflict on numpy
+
+JEPA-DNA pins `numpy==2.3.4`. GFMBench-api v1.0.1 pins `numpy==1.26.4`. Both
+are exact, so they cannot both hold, and installing the two files in sequence
+leaves whichever ran last — silently. The first build of this image came out
+with numpy 1.26.4 purely because GFMBench's file was installed second; the
+build check caught it and failed the build.
+
+This image installs GFMBench's requirements first and JEPA-DNA's second, so the
+model the image exists to run keeps its own pin, and the build check asserts
+numpy 2.3.4 so the choice cannot revert to an ordering accident. The same
+ordering also leaves JEPA-DNA's `biopython` 1.86 and `pyfaidx` 0.9.0.3 in place
+rather than GFMBench's slightly newer pins.
+
+**What this costs:** a GFMBench benchmark run inside this image executes against
+numpy 2.3.4, not the 1.26.4 the harness pins. Numbers produced here are
+therefore not a faithful reproduction of GFMBench's own environment, and should
+not be reported as matching published GFMBench results without checking that
+the difference does not matter for the metric in question. Nothing in either
+repository states which numpy is intended; if GFMBench fidelity turns out to
+matter more than the model's pin, reverse the two install lines and flip the
+build-check assertion.
+
 `flash-attn` is omitted. Upstream marks it "(Optional, for DNABERT-2 with flash
 attention)", and building it from source costs more CI time than the attention
 path saves; DNABERT-2 runs without it.

@@ -28,6 +28,11 @@ import torch
 EXPECTED_TORCH = os.environ["BASE_TORCH_VERSION"]
 
 # Pins from upstream's requirements.txt that this image depends on holding.
+# numpy is the decisive one. GFMBench-api v1.0.1 pins numpy==1.26.4 and JEPA-DNA
+# pins numpy==2.3.4 — exact, mutually exclusive pins, so the install order alone
+# decides which survives. Asserting 2.3.4 here is what keeps that a decision
+# (the model's pin wins) instead of a side effect of which file ran last. The
+# first build of this image failed exactly here, on numpy 1.26.4.
 EXPECTED_PINS = {
     "numpy": "2.3.4",
     "transformers": "4.57.1",

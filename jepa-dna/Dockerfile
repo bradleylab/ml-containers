@@ -62,8 +62,19 @@ RUN git clone --depth 1 --branch "${GFMBENCH_TAG}" \
 # already satisfies. flash-attn is deliberately absent: upstream marks it
 # "(Optional, for DNABERT-2 with flash attention)", and building it from source
 # costs more CI time than the attention path saves. DNABERT-2 runs without it.
-RUN pip install --no-cache-dir -r /opt/jepa-dna/requirements.txt \
-    && pip install --no-cache-dir -r /opt/gfmbench-api/basic_requirements.txt
+#
+# THE TWO REQUIREMENT SETS CONFLICT. JEPA-DNA pins numpy==2.3.4; GFMBench-api
+# v1.0.1 pins numpy==1.26.4 at line 2 of basic_requirements.txt. The pins are
+# exact and mutually exclusive, so whichever is installed last simply wins, and
+# nothing in either repository says which is intended. GFMBench goes first here
+# so the model this image exists to run keeps its own pin; the build check then
+# asserts numpy 2.3.4, which is what makes the resolution explicit rather than
+# an accident of ordering. Consequence, recorded in the README: a GFMBench
+# benchmark run in this image executes against numpy 2.3.4, not the 1.26.4 the
+# harness pins, so its numbers are not a faithful reproduction of GFMBench's
+# own environment.
+RUN pip install --no-cache-dir -r /opt/gfmbench-api/basic_requirements.txt \
+    && pip install --no-cache-dir -r /opt/jepa-dna/requirements.txt
 
 # Upstream's own PYTHONPATH instruction: both repo roots, neither installed.
 ENV PYTHONPATH=/opt/jepa-dna:/opt/gfmbench-api
