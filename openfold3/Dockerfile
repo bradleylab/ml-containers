@@ -103,10 +103,11 @@ RUN printf '%s\n' 'source /opt/activate.sh' > /etc/profile.d/10-openfold3.sh \
 # does NOT enable it (verified, job 5228799: cuda available False and
 # libcuda.so.1 absent, which is the driver library the hook injects).
 #
-# Every other GPU image in this repo inherits these from an nvidia/cuda or
-# pytorch base. This one does not: pixi supplies the CUDA toolkit from
-# conda-forge on a plain ubuntu base, so the toolkit is present while the
-# driver interface is not, and torch imports cleanly and then sees no device.
+# GPU images built on an nvidia/cuda or pytorch base inherit these; the ones
+# here on a plain base set them by hand, as 17 of this repo's Dockerfiles do.
+# This image is on a plain ubuntu base with pixi supplying the CUDA toolkit
+# from conda-forge, so the toolkit is present while the driver interface is
+# not, and torch imports cleanly and then sees no device.
 ENV NVIDIA_VISIBLE_DEVICES=all \
     NVIDIA_DRIVER_CAPABILITIES=compute,utility
 
