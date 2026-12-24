@@ -89,6 +89,15 @@ RUN mkdir -p ./.pixi/envs/${PIXI_ENV}/caches/triton \
 RUN CONDA_OVERRIDE_CUDA=12.0 \
         pixi shell-hook -e ${PIXI_ENV} -s bash > /opt/activate.sh
 
+# Pyxis/enroot does NOT run an image's ENTRYPOINT when srun is given a command,
+# so on Compute2 the entrypoint below never fires and nothing from the pixi
+# environment is on PATH. Putting the activation in /etc/profile.d means any
+# `bash -lc` invocation — which is how this repo's images are driven under srun —
+# activates it, while the ENTRYPOINT still covers `docker run`. A non-login
+# shell must still source /opt/activate.sh itself.
+RUN printf '%s\n' 'source /opt/activate.sh' > /etc/profile.d/10-openfold3.sh \
+    && chmod 0644 /etc/profile.d/10-openfold3.sh
+
 ENV KMP_AFFINITY=none
 # 8.0 A100, 9.0 H100 — upstream's list, kept verbatim.
 ENV TORCH_CUDA_ARCH_LIST="8.0;8.6;9.0"
@@ -107,6 +116,13 @@ RUN bash -c "source /opt/activate.sh && pip install --no-deps --editable ."
 # a GPU-less, network-free runner can and cannot decide.
 COPY build_check.py /opt/build_check.py
 RUN bash -c "source /opt/activate.sh && python /opt/build_check.py"
+
+# The same check through a LOGIN shell, which is how srun drives this image and
+# the one path the check above does not exercise. A build that passes the line
+# above and fails this one is an image whose environment activates only under
+# `docker run` — which is precisely how the first Compute2 attempt failed, with
+# `setup_openfold: command not found`.
+RUN bash -lc 'command -v run_openfold && command -v setup_openfold'
 
 ENTRYPOINT ["/bin/bash", "-c", "source /opt/activate.sh && exec \"$@\"", "--"]
 
