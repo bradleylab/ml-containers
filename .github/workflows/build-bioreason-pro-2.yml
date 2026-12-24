@@ -1,0 +1,58 @@
+name: Build bioreason-pro-2
+
+on:
+  push:
+    paths:
+      - 'bioreason-pro-2/**'
+      - '!bioreason-pro-2/**/*.md'
+      - '.github/workflows/build-bioreason-pro-2.yml'
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: bradleylab/bioreason-pro-2
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space on runner
+        # vLLM 0.27.1 pulls torch 2.13 with its bundled CUDA libraries on top of
+        # a CUDA runtime base, so this needs considerably more than the runner's
+        # ~14 GB default free space.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af || true
+          df -h
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # No build-args: BIOREASON_COMMIT and ESM_VERSION are ARG defaults in
+      # bioreason-pro-2/Dockerfile so the pins stay version-controlled.
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: bioreason-pro-2
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v1
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:vllm0.27-cu129
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
