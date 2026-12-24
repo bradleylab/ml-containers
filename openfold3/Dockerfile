@@ -98,6 +98,18 @@ RUN CONDA_OVERRIDE_CUDA=12.0 \
 RUN printf '%s\n' 'source /opt/activate.sh' > /etc/profile.d/10-openfold3.sh \
     && chmod 0644 /etc/profile.d/10-openfold3.sh
 
+# Enroot's nvidia hook keys on these, and it runs before the container exists,
+# so they must be baked in — passing NVIDIA_VISIBLE_DEVICES on `srun --export`
+# does NOT enable it (verified, job 5228799: cuda available False and
+# libcuda.so.1 absent, which is the driver library the hook injects).
+#
+# Every other GPU image in this repo inherits these from an nvidia/cuda or
+# pytorch base. This one does not: pixi supplies the CUDA toolkit from
+# conda-forge on a plain ubuntu base, so the toolkit is present while the
+# driver interface is not, and torch imports cleanly and then sees no device.
+ENV NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
 ENV KMP_AFFINITY=none
 # 8.0 A100, 9.0 H100 — upstream's list, kept verbatim.
 ENV TORCH_CUDA_ARCH_LIST="8.0;8.6;9.0"
