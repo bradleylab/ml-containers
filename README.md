@@ -156,6 +156,7 @@ locally.
 | `sonata` | `sonata/` | full recipe — **experimental** (GPU sm_90; Meta's self-supervised Point Transformer V3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `concerto` | `concerto/` | full recipe — **experimental** (GPU sm_90; Pointcept's joint 2D-3D self-supervised PTv3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; the paper's language/open-world path is not in the released code; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `alphafold3` | `alphafold3/` | full recipe — **production-capable** (GPU sm_90; AlphaFold 3 v3.0.4 biomolecular complex structure prediction; software only — model parameters and genetic databases NOT baked, mounted at runtime; Apache-2.0 code, **model parameters under Google's non-commercial terms**) |
+| `jepa-dna` | `jepa-dna/` | full recipe — **experimental** (GPU; NVIDIA JEPA-DNA genomic foundation model — a joint-embedding target encoder over DNABERT-2, HyenaDNA or NTv3, for sequence embeddings; checkpoints NOT baked, staged on Storage3; Apache-2.0 code, **weights non-commercial — outputs inherit the restriction**) |
 | `multispec-species` | — | deleted (failed boundary test); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 | `tree-analysis` | — | deleted (kitchen-sink); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 
@@ -2116,3 +2117,21 @@ mounted at run time. The code is Apache-2.0. On Compute2 the lab's `af3` runner
 submits both stages and verifies every output against its manifest.
 
 Pull: `ghcr.io/bradleylab/alphafold3:sha-<commit>` · details in [`alphafold3/README.md`](alphafold3/README.md)
+
+### jepa-dna
+
+NVIDIA's JEPA-DNA (2026) trains a target encoder on top of an existing DNA
+encoder with a joint-embedding predictive objective alongside generative
+pretraining, so the representation carries global functional structure rather
+than local nucleotide statistics alone. Three encoders have released
+checkpoints: DNABERT-2, HyenaDNA and Nucleotide Transformer v3. The image also
+carries NVIDIA's GFMBench benchmark library.
+
+The code is Apache-2.0 but the weights are not: every checkpoint is under the
+NVIDIA One-Way Non-Commercial License, which permits academic research and
+forbids commercial use. Nothing derived from a checkpoint escapes that —
+embeddings, benchmark numbers and fine-tuned weights all inherit it — so no
+checkpoint is baked into this public image. DNABERT-2 and HyenaDNA are the two
+variants usable without an access grant; NTv3's base encoder is gated.
+
+Pull: `ghcr.io/bradleylab/jepa-dna:v1` · details in [`jepa-dna/README.md`](jepa-dna/README.md)

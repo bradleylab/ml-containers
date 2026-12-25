@@ -1565,6 +1565,24 @@ update its card *in the same PR*. Top-level `README.md` and
 | Tags | `:sha-<recipe-commit>` only; the workflow publishes no mutable or stable aliases, and jobs run the image by digest |
 | Notes | CPU data-pipeline jobs on Compute2 must export `NVIDIA_VISIBLE_DEVICES=void`; the image is published without attestations so Enroot 4.1.2 can import it (`alphafold3/README.md`) |
 
+## jepa-dna
+
+| | |
+|--|--|
+| Task | Genomic representation learning: sequence embeddings from a joint-embedding predictive target encoder, plus the GFMBench evaluation suite |
+| Sensor | DNA sequence (nucleotide strings; 384 nt tokenizes to 98 BPE tokens for DNABERT-2) |
+| Upstream repo | [NVIDIA-BioNeMo/JEPA-DNA](https://github.com/NVIDIA-BioNeMo/JEPA-DNA), no tags; commit `99e4433` (2026-07-21). Benchmark library [NVIDIA/GFMBench-api](https://github.com/NVIDIA/GFMBench-api) tag `v1.0.1` |
+| Upstream license | Apache-2.0 for the code |
+| Paper | "JEPA-DNA: Grounding genomic foundation models through joint-embedding predictive architectures" |
+| Weights source | Not baked. Target encoders `nvidia/NV-JEPA-DNA-{DNABERT2,HyenaDNA,NTv3}` and base encoders `zhihan1996/DNABERT-2-117M` and `LongSafari/hyenadna-tiny-16k-seqlen-d128-hf`, each staged on Storage3 at a recorded revision with a `MANIFEST.sha256` (`jepa-dna/SMOKE.md`) |
+| Weights license | **[NVIDIA One-Way Non-Commercial](https://developer.download.nvidia.com/licenses/NVIDIA-OneWay-Noncommercial-License-22Mar2022.pdf)** for every target encoder — academic research only, and embeddings, benchmark numbers and fine-tuned weights all inherit the restriction. Base encoders differ: DNABERT-2 declares no license on the Hub, HyenaDNA is BSD-3-Clause, NTv3 is "other" (non-commercial). Upstream's own code comments call the first two Apache-2.0 and the Hub disagrees; the Hub's declaration is what is recorded here |
+| Container stack | `pytorch/pytorch` base; in-container `torch 2.6.0+cu124 | cuda 12.4`. numpy is pinned to resolve a conflict between JEPA-DNA's and GFMBench's own pins |
+| H100 status | **verified** — the DNABERT-2 target encoder loaded over its staged backbone with `missing=0 unexpected=0`, and one forward pass took 0.19 s and 498 MiB, giving (1, 98, 768) token embeddings and a (1, 768) pooled representation (`jepa-dna/SMOKE.md`) |
+| Lab status | **experimental** — one forward pass on one sequence; no benchmark has been run |
+| First-run / current behavior | Loads offline from the staged directories. The forward pass returns two values, and the second is per-token logits over DNABERT-2's 4096-entry BPE vocabulary, not a pooled vector — the pooled representation comes from `embeddings_to_representative` |
+| Tags | `:v1` (= `:latest`) |
+| Notes | Three target encoders are staged but only two variants can run from them: NTv3's base encoder (`InstaDeepAI/NTv3_*_pre`) is gated, so that checkpoint is present without a usable backbone. Set `PYTHONNOUSERSITE=1`, since Compute2 bind-mounts `$HOME` and a stale `~/.local` otherwise shadows the image's packages |
+
 ---
 
 ## Deprecated images
