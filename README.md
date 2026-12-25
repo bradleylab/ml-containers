@@ -156,6 +156,7 @@ locally.
 | `sonata` | `sonata/` | full recipe — **experimental** (GPU sm_90; Meta's self-supervised Point Transformer V3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `concerto` | `concerto/` | full recipe — **experimental** (GPU sm_90; Pointcept's joint 2D-3D self-supervised PTv3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; the paper's language/open-world path is not in the released code; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `alphafold3` | `alphafold3/` | full recipe — **production-capable** (GPU sm_90; AlphaFold 3 v3.0.4 biomolecular complex structure prediction; software only — model parameters and genetic databases NOT baked, mounted at runtime; Apache-2.0 code, **model parameters under Google's non-commercial terms**) |
+| `openfold3` | `openfold3/` | full recipe — **experimental** (GPU sm_80/sm_90; OpenFold3 0.5.1 AlphaFold3-architecture co-folding of proteins, nucleic acids, ligands and modified residues; parameters NOT baked, staged on Storage3; **Apache-2.0 code *and* parameters**, no gate and no condition on outputs) |
 | `multispec-species` | — | deleted (failed boundary test); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 | `tree-analysis` | — | deleted (kitchen-sink); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 
@@ -2116,3 +2117,21 @@ mounted at run time. The code is Apache-2.0. On Compute2 the lab's `af3` runner
 submits both stages and verifies every output against its manifest.
 
 Pull: `ghcr.io/bradleylab/alphafold3:sha-<commit>` · details in [`alphafold3/README.md`](alphafold3/README.md)
+
+### openfold3
+
+OpenFold3 (AlQuraishi Lab and the OpenFold consortium, release 0.5.1): the
+AlphaFold3 architecture trained in the open, predicting structures of complexes
+spanning proteins, nucleic acids, ligands and modified residues. It sits beside
+`alphafold3` in this repository because the licensing is the whole difference —
+OpenFold3 releases code and model parameters alike under Apache-2.0, for
+academic and commercial use, with no request process and no condition attached
+to a predicted structure. Where the two disagree on a structure, that
+disagreement is a result worth keeping.
+
+The whole dependency tree is installed by pixi from upstream's committed
+`pixi.lock`, which is upstream's own supported build path, so the image
+reproduces from their lockfile rather than from a hand-assembled CUDA base.
+Upstream describes the release as a research preview.
+
+Pull: `ghcr.io/bradleylab/openfold3:v1` · details in [`openfold3/README.md`](openfold3/README.md)

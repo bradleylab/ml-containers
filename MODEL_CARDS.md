@@ -1565,6 +1565,23 @@ update its card *in the same PR*. Top-level `README.md` and
 | Tags | `:sha-<recipe-commit>` only; the workflow publishes no mutable or stable aliases, and jobs run the image by digest |
 | Notes | CPU data-pipeline jobs on Compute2 must export `NVIDIA_VISIBLE_DEVICES=void`; the image is published without attestations so Enroot 4.1.2 can import it (`alphafold3/README.md`) |
 
+## openfold3
+
+| | |
+|--|--|
+| Task | Biomolecular structure prediction: AlphaFold3-architecture co-folding of proteins, nucleic acids, ligands, ions and modified residues |
+| Upstream repo | [aqlaboratory/openfold-3](https://github.com/aqlaboratory/openfold-3), tag `0.5.1` (2026-10-28) |
+| Upstream license | Apache-2.0 — code **and** model parameters |
+| Paper | [OpenFold3-preview-2 technical report](https://portal.openfold.omsf.io/reports/of3p2_technical_report.pdf) |
+| Weights source | Not baked. `of3-ob-2025-06-30-174k.pt`, 2,287,872,989 B, `sha256:bd43301c011d5f87580d3e8b548658869433e4488399feb03035ba248f8e29e4`, staged on Storage3 and bind-mounted |
+| Weights license | Apache-2.0 — no gate, no request process, and nothing inherited by a predicted structure |
+| Container stack | pixi from upstream's committed `pixi.lock` (`openfold3-cuda12` environment) on a plain `ubuntu` base, so the CUDA 12 toolkit, cuDNN, CUTLASS, DeepSpeed and cuEquivariance all come from conda-forge rather than a CUDA base image; in-container `openfold3 0.5.1 | torch 2.10.0 | cuda 12.9`; `TORCH_CUDA_ARCH_LIST="8.0;8.6;9.0"` covers A100 and H100 |
+| H100 status | **verified** — 1UBQ with a single-sequence MSA on an H100 80GB HBM3: 57 s wall, 8.9 s prediction, peak 2,207 MiB, one successful query, `avg_plddt` 84.62, `ptm` 0.8360, no clashes. Reproduced across two builds and two nodes (`openfold3/SMOKE.md`) |
+| Lab status | **experimental** — one smoke-scale prediction, not a benchmark |
+| First-run / current behavior | Loads the staged parameters with `HF_HUB_OFFLINE=1` and writes a complete mmCIF. A single-sequence MSA skips the features the model depends on, so smoke-run confidences say nothing about accuracy on real targets |
+| Tags | `:v1` (= `:latest` = `:0.5.1-cuda12`) |
+| Notes | Two things a job must set. `NVIDIA_VISIBLE_DEVICES` and `NVIDIA_DRIVER_CAPABILITIES` are baked into the image, because enroot's nvidia hook runs before the container exists and passing them on `srun --export` does not enable it — without them torch imports cleanly and then sees no device. And `TRITON_CACHE_DIR` must point somewhere writable, or the run reaches the diffusion step and fails on the read-only squashfs (`openfold3/SMOKE.md`) |
+
 ---
 
 ## Deprecated images
