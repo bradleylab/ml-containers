@@ -1565,6 +1565,23 @@ update its card *in the same PR*. Top-level `README.md` and
 | Tags | `:sha-<recipe-commit>` only; the workflow publishes no mutable or stable aliases, and jobs run the image by digest |
 | Notes | CPU data-pipeline jobs on Compute2 must export `NVIDIA_VISIBLE_DEVICES=void`; the image is published without attestations so Enroot 4.1.2 can import it (`alphafold3/README.md`) |
 
+## bioreason-pro-2
+
+| | |
+|--|--|
+| Task | Protein function prediction with a written reasoning trace: a summary, InterPro entries, and confident versus speculated GO terms |
+| Sensor | Protein sequence, with an optional structure (PDB or mmCIF, read by ESM3) and interaction partners |
+| Upstream repo | [NVIDIA-BioNeMo/BioReason-Pro-2](https://github.com/NVIDIA-BioNeMo/BioReason-Pro-2), no tags; commit `49ce209` (2026-12-07) |
+| Upstream license | MIT for the code |
+| Weights source | Not baked, about 26 GB staged on Storage3 across five assets, each with a `MANIFEST.sha256` and a recorded revision: `nvidia/BioReason-Pro-2-9B-RL`, `wanglab/gogpt-v2` (branch `ep75`), `wanglab/bioreason-pro-go-embeddings`, `biohub/esm3-sm-open-v1` and `facebook/esm2_t33_650M_UR50D` (`bioreason-pro-2/SMOKE.md`) |
+| Weights license | OpenMDW-1.1 for the model weights — use without restriction, subject to a patent-retaliation termination clause, with third-party rights left to the user. GO-GPT and ESM2 are MIT, the GO embeddings Apache-2.0, the Qwen3.5-9B backbone Apache-2.0, and **ESM3 declares no license on the Hub**, so anything derived from those weights has undetermined terms. Nothing is gated |
+| Container stack | `nvidia/cuda:12.9.2-runtime-ubuntu24.04`, system Python 3.12 in a venv at `/opt/venv`; in-container `torch 2.13.0+cu130 | cuda 13.0 | vllm 0.27.1`. Carries only upstream's inference environment — upstream ships two that pin incompatible `torch` and `transformers` versions |
+| H100 status | **verified** — one 390-residue human protein, sequence-only, in 211 s at a peak of 76,759 MiB, producing GO terms and a 7,927-character reasoning trace that identifies a signal peptide, a transmembrane helix and a cytoplasmic tail (`bioreason-pro-2/SMOKE.md`) |
+| Lab status | **experimental** — one protein, and the reasoning was not checked against its real annotations |
+| First-run / current behavior | A sequence-only run is **not comparable to the published CAFA benchmark**, which runs through `eval.py` with `--use_structure` defaulting to `True`. Peak memory reflects the `--gpu_memory_utilization 0.85` cap, not a measured requirement; upstream records that inference fits one 80 GB card |
+| Tags | `:v1` (= `:latest`) |
+| Notes | Three things a job must do. `gcc` is in the image because vllm's Triton backend compiles a CUDA module on the first kernel launch and the CUDA "runtime" base ships no compiler. Cache directories (`TRITON_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR`, `XDG_CACHE_HOME`, `VLLM_CACHE_ROOT`) must point off `$HOME`, which Compute2 bind-mounts from a full filesystem. And the GO embeddings archive must be extracted — it carries its own top-level directory and yields 43,248 `.safetensors` files. ESM3 and GO-GPT load by Hub id, so both are staged into a Hub-cache layout with relative symlinks (`bioreason-pro-2/SMOKE.md`) |
+
 ---
 
 ## Deprecated images

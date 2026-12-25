@@ -156,6 +156,7 @@ locally.
 | `sonata` | `sonata/` | full recipe — **experimental** (GPU sm_90; Meta's self-supervised Point Transformer V3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `concerto` | `concerto/` | full recipe — **experimental** (GPU sm_90; Pointcept's joint 2D-3D self-supervised PTv3 encoder — per-point embeddings and a ScanNet-20 linear-probe head, both baked; the paper's language/open-world path is not in the released code; Apache-2.0 code, **CC-BY-NC-4.0 weights**) |
 | `alphafold3` | `alphafold3/` | full recipe — **production-capable** (GPU sm_90; AlphaFold 3 v3.0.4 biomolecular complex structure prediction; software only — model parameters and genetic databases NOT baked, mounted at runtime; Apache-2.0 code, **model parameters under Google's non-commercial terms**) |
+| `bioreason-pro-2` | `bioreason-pro-2/` | full recipe — **experimental** (GPU sm_90, ~72 GB; NVIDIA BioReason-Pro-2 9B — protein function prediction with a written reasoning trace, GO terms and InterPro entries, from sequence plus optional structure; weights NOT baked, ~26 GB staged on Storage3; MIT code, OpenMDW-1.1 weights, **ESM3 weights declare no license**) |
 | `multispec-species` | — | deleted (failed boundary test); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 | `tree-analysis` | — | deleted (kitchen-sink); see [`DEPRECATIONS.md`](DEPRECATIONS.md) |
 
@@ -2116,3 +2117,19 @@ mounted at run time. The code is Apache-2.0. On Compute2 the lab's `af3` runner
 submits both stages and verifies every output against its manifest.
 
 Pull: `ghcr.io/bradleylab/alphafold3:sha-<commit>` · details in [`alphafold3/README.md`](alphafold3/README.md)
+
+### bioreason-pro-2
+
+BioReason-Pro-2 (NVIDIA, 2026): a 9B reasoning model that predicts protein
+function and writes out how it got there — a summary, InterPro entries, and
+confident versus speculated GO terms. It reads a protein sequence and optionally
+a structure and interaction partners, combining a Qwen3.5-9B language backbone
+with ESM3 protein embeddings and GO-GPT's GO-term predictions.
+
+Inference needs most of an 80 GB card and five staged assets, about 26 GB in
+all. Nothing is gated and no weights are baked. One gap is worth knowing before
+building on an output: the `esm` package is MIT, but the ESM3 weights repository
+the model loads declares no license at all on the Hub, so anything derived from
+those weights has undetermined terms.
+
+Pull: `ghcr.io/bradleylab/bioreason-pro-2:v1` · details in [`bioreason-pro-2/README.md`](bioreason-pro-2/README.md)
