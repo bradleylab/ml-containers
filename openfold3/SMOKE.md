@@ -4,7 +4,7 @@ First working prediction from this image on the cluster, 2026-12-24.
 
 ## What ran
 
-Job `5236568` on `c2-gpu-016` (H100 80GB HBM3, driver 580.105.08). In the
+Job `5237822` on `c2-gpu-009` (H100 80GB HBM3, driver 580.105.08). In the
 container: `openfold3 0.5.1 | torch 2.10.0 | cuda 12.9`, `cuda available: True`.
 
 Input was human ubiquitin (PDB 1UBQ), 76 residues, one chain, with a
@@ -13,7 +13,7 @@ else — and no templates. One diffusion sample, seed 42.
 
 | | |
 |---|---|
-| Wall time | 70 s, of which 16.7 s was the prediction step |
+| Wall time | 57 s, of which 8.9 s was the prediction step |
 | Peak GPU memory | 2,207 MiB (sampled from `nvidia-smi` every 2 s) |
 | Queries | 1 successful, 0 failed |
 | Output | `1ubq_seed_42_sample_1_model.cif`, 63,683 bytes, plus per-sample and aggregated confidences |
@@ -21,6 +21,11 @@ else — and no templates. One diffusion sample, seed 42.
 | ptm | 0.8360 |
 | iptm | 0.0000 (single chain — no interface exists to score) |
 | has_clash | 0 |
+
+The same input was run three times across two builds of the image and two
+nodes, and produced identical confidences, an identical 63,683-byte structure
+and the same 2,207 MiB peak, so the figures above are reproducible rather than
+a single observation.
 
 This establishes that the image runs on an H100, loads the staged parameters
 with no network access, and writes a complete structure. **It does not
@@ -79,7 +84,7 @@ it makes the dependency explicit for anyone copying this.
 
 | | |
 |---|---|
-| Image index | `sha256:6615fe27510654739a2ce0539735862b254f994007957ca50f1319b4a6d3643e` |
-| amd64 manifest | `sha256:605a814c8672d37027c87bb8f93a99828eeabac671f0b86bd9bf31787c008122` |
-| squashfs | `Active/c2_jobs/bradleylab+openfold3+v1.sqsh`, 14,069,604,352 B, `sha256:4a03e1951d119eb3fd13eaddb5c06dc0c1658492d98d85f17e8d0ffa68b12ec9` |
+| Image index | `sha256:d5fb8bc51b8c8ba9ec24d4999eddecff1a2abe2570c5843a369c20b942fcaf4e` |
+| amd64 manifest | `sha256:400be016f5956a6962e9e622323a86795cb9c65897d9f89035f63b52410e8128` |
+| squashfs | `Active/c2_jobs/bradleylab+openfold3+v1.sqsh`, 14,069,604,352 B, `sha256:9355416fd8d8abc96e09a45dba0d5e95ba1229717cdb8592dd1af5ce4946d34a` |
 | Parameters | `Active/bio-models/models/openfold3/v0.5.1/of3-ob-2025-06-30-174k.pt`, 2,287,872,989 B, `sha256:bd43301c011d5f87580d3e8b548658869433e4488399feb03035ba248f8e29e4` |
